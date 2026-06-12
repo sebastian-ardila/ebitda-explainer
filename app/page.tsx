@@ -25,7 +25,10 @@ import { ColumnConfirm } from '@/components/ColumnConfirm';
 import { AnalysisChart, type ChartPoint } from '@/components/AnalysisChart';
 import { DriverCard } from '@/components/DriverCard';
 import { SuggestionCard } from '@/components/SuggestionCard';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { AppHeader } from '@/components/AppHeader';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { SampleFileCard } from '@/components/SampleFileCard';
+import { AiBadge } from '@/components/AiBadge';
 
 type Stage = 'upload' | 'confirm' | 'result';
 
@@ -47,12 +50,13 @@ export default function Home() {
   const [periodCol, setPeriodCol] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const [stopped, setStopped] = useState(false);
   const [lastPayload, setLastPayload] = useState<{
     tablaMarkdown: string;
     metrica: string;
   } | null>(null);
 
-  const { object, submit, isLoading, error, clear } = useObject({
+  const { object, submit, isLoading, error, clear, stop } = useObject({
     api: '/api/analyze',
     schema: analisisSchema,
     onFinish({ object }) {
@@ -72,6 +76,7 @@ export default function Home() {
     const tablaMarkdown = tableToMarkdown(tableRows, periodo);
     setLastPayload({ tablaMarkdown, metrica });
     setFeedback(null);
+    setStopped(false);
     clear();
     track('analysis_started', { metric: metrica });
     submit({ tablaMarkdown, metrica, locale: localeOverride ?? locale });
@@ -102,14 +107,38 @@ export default function Home() {
     }
   }
 
-  function handleExample() {
-    track('example_loaded');
+  function loadSample() {
     setUploadError(null);
     setRows(sampleRows);
     setColumns(detectColumns(sampleRows));
     setMetric(SAMPLE_METRIC);
     setPeriodCol(SAMPLE_PERIOD_COL);
+  }
+
+  function verEjemplo() {
+    track('example_loaded', { mode: 'preview' });
+    loadSample();
+    setStage('confirm');
+  }
+
+  function analizarEjemplo() {
+    track('example_loaded', { mode: 'direct' });
+    loadSample();
     startAnalysis(sampleRows, SAMPLE_METRIC, SAMPLE_PERIOD_COL);
+  }
+
+  function handleStop() {
+    stop();
+    setStopped(true);
+    track('analysis_stopped');
+  }
+
+  function handleResume() {
+    if (!lastPayload) return;
+    setStopped(false);
+    clear();
+    track('analysis_started', { metric: lastPayload.metrica, resume: true });
+    submit({ ...lastPayload, locale });
   }
 
   function handleLocaleChange(next: Locale) {
@@ -131,6 +160,7 @@ export default function Home() {
     setPeriodCol('');
     setUploadError(null);
     setFeedback(null);
+    setStopped(false);
     setLastPayload(null);
     setStage('upload');
   }
@@ -154,13 +184,14 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
-      <header className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">{t.appName}</h1>
-          <p className="mt-1 text-sm text-stone-500">{t.tagline}</p>
-        </div>
-        <LanguageToggle locale={locale} onChange={handleLocaleChange} />
-      </header>
+      <AppHeader
+        t={t}
+        locale={locale}
+        onLocaleChange={handleLocaleChange}
+        onHome={handleReset}
+        onTemplate={downloadSampleXlsx}
+      />
+      <Breadcrumb t={t} stage={stage} onHome={handleReset} />
 
       {stage === 'upload' && (
         <div className="space-y-4">
@@ -170,14 +201,13 @@ export default function Home() {
               {uploadError}
             </p>
           )}
-          <div className="flex flex-col items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleExample}
-              className="rounded-lg bg-stone-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700"
-            >
-              ▶ {t.tryExample}
-            </button>
+          <SampleFileCard
+            t={t}
+            rowCount={sampleRows.length}
+            onView={verEjemplo}
+            onAnalyze={analizarEjemplo}
+          />
+          <div className="flex justify-center pt-1">
             <button
               type="button"
               onClick={downloadSampleXlsx}
@@ -280,9 +310,29 @@ export default function Home() {
           )}
 
           {isLoading && (
-            <p className="text-sm text-stone-500" aria-live="polite">
-              {t.analyzing}
-            </p>
+            <div className="flex items-center gap-3" aria-live="polite">
+              <p className="text-sm text-stone-500">{t.analyzing}</p>
+              <button
+                type="button"
+                onClick={handleStop}
+                className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                ■ {t.stop}
+              </button>
+            </div>
+          )}
+
+          {stopped && !isLoading && (
+            <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <span>{t.stopped}</span>
+              <button
+                type="button"
+                onClick={handleResume}
+                className="font-semibold underline underline-offset-2"
+              >
+                {t.resume}
+              </button>
+            </div>
           )}
 
           {error && (

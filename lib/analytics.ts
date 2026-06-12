@@ -9,7 +9,8 @@ export type AnalyticsEvent =
   | 'analysis_completed'
   | 'analysis_failed'
   | 'feedback_thumb'
-  | 'analyze_another_clicked';
+  | 'analyze_another_clicked'
+  | 'analysis_stopped';
 
 export function track(event: AnalyticsEvent, props?: Record<string, unknown>): void {
   if (process.env.NODE_ENV !== 'production') {
