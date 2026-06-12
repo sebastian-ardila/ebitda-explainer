@@ -29,6 +29,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { SampleFileCard } from '@/components/SampleFileCard';
 import { AiBadge } from '@/components/AiBadge';
+import { ChatPanel } from '@/components/ChatPanel';
 
 type Stage = 'upload' | 'confirm' | 'result';
 
@@ -51,6 +52,7 @@ export default function Home() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [stopped, setStopped] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [lastPayload, setLastPayload] = useState<{
     tablaMarkdown: string;
     metrica: string;
@@ -182,6 +184,29 @@ export default function Home() {
         (IMPACT_ORDER[a?.impact ?? ''] ?? 9) - (IMPACT_ORDER[b?.impact ?? ''] ?? 9),
     );
 
+  const followUps = (object?.followUpQuestions ?? []).filter(
+    (q): q is string => typeof q === 'string' && q.length > 0,
+  );
+
+  const chatContext = useMemo(() => {
+    if (!object) return '';
+    return [
+      lastPayload?.tablaMarkdown ?? '',
+      '',
+      object.headline ? `Conclusión: ${object.headline}` : '',
+      drivers.length
+        ? 'Drivers:\n' + drivers.map((d) => `- ${d?.period}: ${d?.cause}`).join('\n')
+        : '',
+      suggestions.length
+        ? 'Sugerencias:\n' + suggestions.map((s) => `- ${s?.title}: ${s?.rationale}`).join('\n')
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }, [object, lastPayload, drivers, suggestions]);
+
+  const chatReady = !isLoading && !error && Boolean(object?.headline);
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
       <AppHeader
@@ -242,7 +267,8 @@ export default function Home() {
       )}
 
       {stage === 'result' && (
-        <div className="space-y-8">
+        <div className="lg:flex lg:gap-8">
+          <div className="min-w-0 flex-1 space-y-8">
           {/* Headline */}
           {object?.headline ? (
             <div className="flex items-start gap-2">
@@ -410,8 +436,60 @@ export default function Home() {
             </div>
           )}
 
-          {/* Disclaimer (RF-9) */}
-          <p className="text-xs leading-relaxed text-stone-400">{t.disclaimer}</p>
+            {/* Disclaimer (RF-9) */}
+            <p className="text-xs leading-relaxed text-stone-400">{t.disclaimer}</p>
+          </div>
+
+          {/* Chat: columna fija en escritorio */}
+          {chatReady && (
+            <aside className="hidden w-96 shrink-0 lg:block">
+              <div className="sticky top-6 max-h-[calc(100vh-3rem)] rounded-2xl border border-stone-200 bg-white p-4">
+                <ChatPanel t={t} locale={locale} context={chatContext} suggestions={followUps} />
+              </div>
+            </aside>
+          )}
+        </div>
+      )}
+      {/* Chat móvil/tablet: botón flotante + panel deslizante */}
+      {stage === 'result' && chatReady && (
+        <div className="lg:hidden">
+          {!chatOpen && (
+            <button
+              type="button"
+              aria-label={t.chat.open}
+              onClick={() => setChatOpen(true)}
+              className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-2xl text-white shadow-lg hover:bg-emerald-700"
+            >
+              💬
+            </button>
+          )}
+          {chatOpen && (
+            <div className="fixed inset-0 z-40 flex flex-col bg-black/30">
+              <button
+                type="button"
+                aria-label={t.chat.close}
+                onClick={() => setChatOpen(false)}
+                className="flex-1"
+              />
+              <div className="max-h-[85vh] rounded-t-2xl bg-white p-4">
+                <div className="mb-2 flex justify-end">
+                  <button
+                    type="button"
+                    aria-label={t.chat.close}
+                    onClick={() => setChatOpen(false)}
+                    className="rounded-lg p-1 text-stone-500 hover:bg-stone-100"
+                  >
+                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="h-[65vh]">
+                  <ChatPanel t={t} locale={locale} context={chatContext} suggestions={followUps} />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </main>
