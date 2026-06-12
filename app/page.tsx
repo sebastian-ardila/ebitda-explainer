@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { experimental_useObject as useObject } from '@ai-sdk/react';
-import { MessageCircle, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { ChevronDown, ThumbsDown, ThumbsUp } from 'lucide-react';
 
 import { analisisSchema } from '@/lib/schema';
 import { detectLocale, messages, type Locale } from '@/lib/i18n';
@@ -84,6 +84,7 @@ export default function Home() {
     clear();
     track('analysis_started', { metric: metrica });
     submit({ tablaMarkdown, metrica, locale: localeOverride ?? locale });
+    setChatOpen(true);
     setStage('result');
   }
 
@@ -165,6 +166,7 @@ export default function Home() {
     setUploadError(null);
     setFeedback(null);
     setStopped(false);
+    setChatOpen(false);
     setLastPayload(null);
     setStage('upload');
   }
@@ -208,6 +210,9 @@ export default function Home() {
   }, [object, lastPayload, drivers, suggestions]);
 
   const chatReady = !isLoading && !error && Boolean(object?.headline);
+  // El asistente flotante se abre solo mientras se genera y permanece abierto al
+  // terminar; el usuario puede cerrarlo (se colapsa a un botón).
+  const assistantOpen = isLoading || chatOpen;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
@@ -270,8 +275,7 @@ export default function Home() {
       )}
 
       {stage === 'result' && (
-        <div className="lg:flex lg:gap-8">
-          <div className="min-w-0 flex-1 space-y-8">
+        <div className="space-y-8 pb-36">
           {/* Headline — presentado como mensaje de la IA */}
           {object?.headline ? (
             <div className="flex items-start gap-3">
@@ -352,19 +356,6 @@ export default function Home() {
             </section>
           )}
 
-          {isLoading && (
-            <div className="flex items-center gap-3" aria-live="polite">
-              <p className="text-sm text-stone-500">{t.analyzing}</p>
-              <button
-                type="button"
-                onClick={handleStop}
-                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
-              >
-                <Square size={14} aria-hidden="true" /> {t.stop}
-              </button>
-            </div>
-          )}
-
           {stopped && !isLoading && (
             <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
               <span>{t.stopped}</span>
@@ -441,58 +432,46 @@ export default function Home() {
             </div>
           )}
 
-            {/* Disclaimer (RF-9) */}
-            <p className="text-xs leading-relaxed text-stone-400">{t.disclaimer}</p>
-          </div>
-
-          {/* Chat: columna fija en escritorio */}
-          {chatReady && (
-            <aside className="hidden w-96 shrink-0 lg:block">
-              <div className="sticky top-6 max-h-[calc(100vh-3rem)] rounded-2xl border border-stone-200 bg-white p-4">
-                <ChatPanel t={t} locale={locale} context={chatContext} suggestions={followUps} />
-              </div>
-            </aside>
-          )}
+          {/* Disclaimer (RF-9) */}
+          <p className="text-xs leading-relaxed text-stone-400">{t.disclaimer}</p>
         </div>
       )}
-      {/* Chat móvil/tablet: botón flotante + panel deslizante */}
-      {stage === 'result' && chatReady && (
-        <div className="lg:hidden">
-          {!chatOpen && (
-            <button
-              type="button"
-              aria-label={t.chat.open}
-              onClick={() => setChatOpen(true)}
-              className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-700"
-            >
-              <MessageCircle size={24} aria-hidden="true" />
-            </button>
-          )}
-          {chatOpen && (
-            <div className="fixed inset-0 z-40 flex flex-col bg-black/30">
-              <button
-                type="button"
-                aria-label={t.chat.close}
-                onClick={() => setChatOpen(false)}
-                className="flex-1"
-              />
-              <div className="max-h-[85vh] rounded-t-2xl bg-white p-4">
-                <div className="mb-2 flex justify-end">
+
+      {/* Asistente flotante centrado abajo, estilo chat de LLM: el composer está
+          siempre visible y la conversación se expande hacia arriba. Mientras se
+          genera el análisis, el botón de acción del composer es Detener. */}
+      {stage === 'result' && (isLoading || chatReady) && (
+        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto w-[min(94vw,40rem)] px-0">
+          <div className="flex max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl">
+            {assistantOpen && (
+              <div className="flex items-center justify-between border-b border-stone-100 px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <AiAvatar size="sm" />
+                  <span className="text-sm font-semibold text-stone-800">{t.chat.title}</span>
+                </div>
+                {!isLoading && (
                   <button
                     type="button"
                     aria-label={t.chat.close}
                     onClick={() => setChatOpen(false)}
-                    className="rounded-lg p-1 text-stone-500 hover:bg-stone-100"
+                    className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                   >
-                    <X size={24} aria-hidden="true" />
+                    <ChevronDown size={20} aria-hidden="true" />
                   </button>
-                </div>
-                <div className="h-[65vh]">
-                  <ChatPanel t={t} locale={locale} context={chatContext} suggestions={followUps} />
-                </div>
+                )}
               </div>
-            </div>
-          )}
+            )}
+            <ChatPanel
+              t={t}
+              locale={locale}
+              context={chatContext}
+              suggestions={followUps}
+              expanded={assistantOpen}
+              onExpand={() => setChatOpen(true)}
+              analyzing={isLoading}
+              onStopAnalysis={handleStop}
+            />
+          </div>
         </div>
       )}
     </main>

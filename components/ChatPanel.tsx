@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { Send } from 'lucide-react';
+import { ArrowUp, Square } from 'lucide-react';
 import type { Locale, Messages } from '@/lib/i18n';
-import { AiBadge } from './AiBadge';
 import { AiAvatar } from './AiAvatar';
 
 function messageText(parts: { type: string; text?: string }[]): string {
@@ -15,93 +14,113 @@ function messageText(parts: { type: string; text?: string }[]): string {
     .join('');
 }
 
+function TypingDots() {
+  return (
+    <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2.5">
+      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400 [animation-delay:-0.3s]" />
+      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400 [animation-delay:-0.15s]" />
+      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-stone-400" />
+    </div>
+  );
+}
+
 export function ChatPanel({
   t,
   locale,
   context,
   suggestions,
+  expanded,
+  onExpand,
+  analyzing = false,
+  onStopAnalysis,
 }: {
   t: Messages;
   locale: Locale;
   context: string;
   suggestions: string[];
+  /** Si el asistente está expandido (muestra la conversación). */
+  expanded: boolean;
+  /** Pedir al contenedor que expanda el asistente (p. ej. al enfocar el input). */
+  onExpand: () => void;
+  /** El análisis principal se está generando (streaming de useObject). */
+  analyzing?: boolean;
+  /** Detener el análisis principal. */
+  onStopAnalysis?: () => void;
 }) {
   const [transport] = useState(() => new DefaultChatTransport({ api: '/api/chat' }));
   const [input, setInput] = useState('');
-  const { messages, sendMessage, status, error } = useChat({ transport });
+  const { messages, sendMessage, status, error, stop } = useChat({ transport });
 
-  const busy = status === 'submitted' || status === 'streaming';
+  const chatBusy = status === 'submitted' || status === 'streaming';
+  // Mientras se genera el análisis o se transmite una respuesta del chat, el
+  // botón de acción del composer es "Detener" (como en los chats de LLM).
+  const actionBusy = analyzing || chatBusy;
 
   function send(text: string) {
     const value = text.trim();
-    if (!value || busy) return;
+    if (!value || actionBusy) return;
     sendMessage({ text: value }, { body: { context, locale } });
     setInput('');
+    onExpand();
   }
 
+  function handleAction() {
+    if (analyzing) {
+      onStopAnalysis?.();
+      return;
+    }
+    if (chatBusy) {
+      stop();
+      return;
+    }
+    send(input);
+  }
+
+  const showSuggestions =
+    expanded && !analyzing && messages.length === 0 && suggestions.length > 0;
+
   return (
-    <div className="flex h-full flex-col">
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="text-base font-semibold text-stone-800">{t.chat.title}</h2>
-        <AiBadge t={t} />
-      </div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* Conversación (solo cuando está expandido) */}
+      {expanded && (
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+          {!analyzing && messages.length === 0 && (
+            <p className="text-sm text-stone-400">{t.chat.empty}</p>
+          )}
 
-      {/* Mensajes */}
-      <div className="flex-1 space-y-3 overflow-y-auto">
-        {messages.length === 0 && (
-          <p className="text-sm text-stone-400">{t.chat.empty}</p>
-        )}
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={
-              m.role === 'user'
-                ? 'ml-auto flex justify-end'
-                : 'flex items-end gap-2'
-            }
-          >
-            {/* Avatar IA (solo mensajes del asistente) */}
-            {m.role !== 'user' && <AiAvatar size="sm" />}
-
+          {messages.map((m) => (
             <div
-              className={
-                m.role === 'user'
-                  ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-stone-900 px-3 py-2 text-sm text-white'
-                  : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2 text-sm text-stone-800'
-              }
+              key={m.id}
+              className={m.role === 'user' ? 'flex justify-end' : 'flex items-end gap-2'}
             >
-              {messageText(m.parts)}
+              {m.role !== 'user' && <AiAvatar size="sm" className="shrink-0" />}
+              <div
+                className={
+                  m.role === 'user'
+                    ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-stone-900 px-3 py-2 text-sm text-white'
+                    : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2 text-sm text-stone-800'
+                }
+              >
+                {messageText(m.parts)}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
 
-        {/* Indicador de "escribiendo" */}
-        {busy && (
-          <div className="flex items-end gap-2" aria-live="polite" aria-label={t.chat.placeholder}>
-            <AiAvatar size="sm" />
-            <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2.5">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
-                style={{ animationDelay: '0ms' }}
-              />
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
-                style={{ animationDelay: '150ms' }}
-              />
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
-                style={{ animationDelay: '300ms' }}
-              />
+          {/* Indicador de "generando" (análisis o respuesta del chat) */}
+          {actionBusy && (
+            <div className="flex items-end gap-2" aria-live="polite">
+              <AiAvatar size="sm" className="shrink-0" />
+              <TypingDots />
             </div>
-          </div>
-        )}
+          )}
 
-        {error && <p className="text-sm text-red-600">{t.chat.error}</p>}
-      </div>
+          {error && <p className="text-sm text-red-600">{t.chat.error}</p>}
+        </div>
+      )}
 
       {/* Preguntas sugeridas */}
-      {messages.length === 0 && suggestions.length > 0 && (
-        <div className="mt-3 space-y-2">
+      {showSuggestions && (
+        <div className="space-y-2 px-4 pb-2">
           <p className="text-xs font-medium text-stone-500">{t.chat.suggested}</p>
           <div className="flex flex-wrap gap-2">
             {suggestions.map((q, i) => (
@@ -118,29 +137,37 @@ export function ChatPanel({
         </div>
       )}
 
-      {/* Input */}
+      {/* Composer (siempre visible) — estilo chat de LLM */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          send(input);
+          if (!actionBusy) send(input);
         }}
-        className="mt-3 flex items-center gap-2"
+        className="p-3"
       >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={t.chat.placeholder}
-          className="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={busy || !input.trim()}
-          aria-label={t.chat.send}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Send size={15} aria-hidden="true" />
-          {t.chat.send}
-        </button>
+        <div className="flex items-center gap-2 rounded-2xl border border-stone-300 bg-white px-3 py-1.5 transition-colors focus-within:border-emerald-500">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onFocus={onExpand}
+            disabled={analyzing}
+            placeholder={analyzing ? t.analyzing : t.chat.placeholder}
+            className="flex-1 bg-transparent py-1.5 text-sm focus:outline-none disabled:text-stone-400"
+          />
+          <button
+            type="button"
+            onClick={handleAction}
+            disabled={!actionBusy && !input.trim()}
+            aria-label={actionBusy ? t.stop : t.chat.send}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white transition-colors hover:bg-emerald-700 disabled:opacity-40"
+          >
+            {actionBusy ? (
+              <Square size={14} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <ArrowUp size={18} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </form>
     </div>
   );
