@@ -38,7 +38,7 @@ type Stage = 'upload' | 'confirm' | 'result';
 const IMPACT_ORDER: Record<string, number> = { alto: 0, medio: 1, bajo: 2 };
 
 function Skeleton({ className }: { className: string }) {
-  return <div className={`animate-pulse rounded-lg bg-stone-200 ${className}`} />;
+  return <div className={`skeleton-shimmer rounded-lg ${className}`} />;
 }
 
 export default function Home() {
