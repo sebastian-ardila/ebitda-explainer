@@ -29,8 +29,8 @@ import { SuggestionCard } from '@/components/SuggestionCard';
 import { AppHeader } from '@/components/AppHeader';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { SampleFileCard } from '@/components/SampleFileCard';
-import { AiBadge } from '@/components/AiBadge';
 import { AiAvatar } from '@/components/AiAvatar';
+import { ExampleGallery } from '@/components/ExampleGallery';
 import { ChatPanel } from '@/components/ChatPanel';
 
 type Stage = 'upload' | 'confirm' | 'result';
@@ -226,7 +226,17 @@ export default function Home() {
       <Breadcrumb t={t} stage={stage} onHome={handleReset} />
 
       {stage === 'upload' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
+          {/* Hero */}
+          <div className="space-y-2 pb-2 text-center">
+            <h1 className="text-balance text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+              {t.heroTitle}
+            </h1>
+            <p className="mx-auto max-w-xl text-pretty text-sm text-stone-500 sm:text-base">
+              {t.heroSubtitle}
+            </p>
+          </div>
+
           <FileDrop t={t} onFile={handleFile} onError={setUploadError} />
           {uploadError && (
             <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -239,16 +249,11 @@ export default function Home() {
             onView={verEjemplo}
             onAnalyze={analizarEjemplo}
           />
-          <div className="flex justify-center pt-1">
-            <button
-              type="button"
-              onClick={downloadSampleXlsx}
-              className="text-sm text-stone-500 underline-offset-2 hover:text-stone-800 hover:underline"
-            >
-              {t.downloadTemplate}
-            </button>
-          </div>
-          <p className="pt-4 text-center text-xs text-stone-400">{t.privacyNote}</p>
+
+          {/* Galería de ejemplos mock interactivos */}
+          <ExampleGallery t={t} locale={locale} />
+
+          <p className="pt-2 text-center text-xs text-stone-400">{t.privacyNote}</p>
         </div>
       )}
 
@@ -276,16 +281,11 @@ export default function Home() {
 
       {stage === 'result' && (
         <div className="space-y-8 pb-36">
-          {/* Headline — presentado como mensaje de la IA */}
+          {/* Headline */}
           {object?.headline ? (
-            <div className="flex items-start gap-3">
-              <AiAvatar size="md" className="mt-0.5 shrink-0" />
-              <div className="rounded-2xl rounded-tl-sm bg-emerald-50/60 px-4 py-3 ring-1 ring-emerald-100">
-                <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
-                  {object.headline}
-                </h2>
-              </div>
-            </div>
+            <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
+              {object.headline}
+            </h2>
           ) : (
             isLoading && <Skeleton className="h-8 w-3/4" />
           )}
@@ -293,9 +293,6 @@ export default function Home() {
           {/* Chart */}
           {series.length >= 2 ? (
             <div className="space-y-2">
-              <div className="flex justify-end">
-                <AiBadge t={t} />
-              </div>
               <AnalysisChart
                 series={series}
                 meta={{
@@ -312,9 +309,7 @@ export default function Home() {
           {/* Drivers */}
           {(drivers.length > 0 || isLoading) && (
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-stone-800">
-                {t.whyMoved} <AiBadge t={t} />
-              </h2>
+              <h2 className="mb-3 text-lg font-semibold text-stone-800">{t.whyMoved}</h2>
               <div className="space-y-3">
                 {drivers.map((d, i) => (
                   <DriverCard
@@ -335,9 +330,7 @@ export default function Home() {
           {/* Suggestions */}
           {(suggestions.length > 0 || isLoading) && (
             <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-stone-800">
-                {t.whatToDo} <AiBadge t={t} />
-              </h2>
+              <h2 className="mb-3 text-lg font-semibold text-stone-800">{t.whatToDo}</h2>
               <div className="space-y-3">
                 {suggestions.map((s, i) => (
                   <SuggestionCard
