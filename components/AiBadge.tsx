@@ -1,14 +1,17 @@
 import type { Messages } from '@/lib/i18n';
+import { AiAvatar } from './AiAvatar';
+import { Tooltip } from './Tooltip';
 
-/** Píldora reutilizable que marca contenido generado por IA. */
+/** Marcador sutil reutilizable que indica contenido generado por IA.
+ *  Renderiza solo el avatar con destellos envuelto en un tooltip accesible.
+ *  Sin texto visible ni emoji — más discreto que la píldora anterior.
+ */
 export function AiBadge({ t, className = '' }: { t: Messages; className?: string }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 ${className}`}
-      title="AI-generated"
-    >
-      <span aria-hidden="true">✨</span>
-      {t.aiBadge}
-    </span>
+    <Tooltip content={t.aiGenerated}>
+      <span className={`inline-flex ${className}`}>
+        <AiAvatar size="sm" />
+      </span>
+    </Tooltip>
   );
 }

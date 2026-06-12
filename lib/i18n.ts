@@ -55,6 +55,7 @@ const es = {
     stopped: 'Análisis detenido.',
     resume: 'Reanudar',
     aiBadge: 'IA',
+    aiGenerated: 'Generado por IA',
     chat: {
       title: 'Pregunta sobre tu análisis',
       placeholder: 'Escribe tu pregunta…',
@@ -116,6 +117,7 @@ const en: Messages = {
     stopped: 'Analysis stopped.',
     resume: 'Resume',
     aiBadge: 'AI',
+    aiGenerated: 'AI-generated',
     chat: {
       title: 'Ask about your analysis',
       placeholder: 'Type your question…',
