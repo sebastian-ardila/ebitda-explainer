@@ -1,11 +1,13 @@
 'use client';
 
+import { TrendingUp, TrendingDown, Minus, type LucideIcon } from 'lucide-react';
+
 import type { Messages } from '@/lib/i18n';
 
-const DIRECTION_STYLES: Record<string, { icon: string; classes: string }> = {
-  up: { icon: '↑', classes: 'bg-emerald-100 text-emerald-700' },
-  down: { icon: '↓', classes: 'bg-red-100 text-red-700' },
-  flat: { icon: '→', classes: 'bg-stone-200 text-stone-600' },
+const DIRECTION_STYLES: Record<string, { Icon: LucideIcon; classes: string }> = {
+  up: { Icon: TrendingUp, classes: 'bg-emerald-100 text-emerald-700' },
+  down: { Icon: TrendingDown, classes: 'bg-red-100 text-red-700' },
+  flat: { Icon: Minus, classes: 'bg-stone-200 text-stone-600' },
 };
 
 export function DriverCard({
@@ -31,9 +33,9 @@ export function DriverCard({
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span
           aria-hidden="true"
-          className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${dir.classes}`}
+          className={`flex h-7 w-7 items-center justify-center rounded-full ${dir.classes}`}
         >
-          {dir.icon}
+          <dir.Icon size={16} strokeWidth={2.5} />
         </span>
         {period && <span className="text-sm font-medium text-stone-500">{period}</span>}
         {magnitude && <span className="text-base font-bold text-stone-900">{magnitude}</span>}
