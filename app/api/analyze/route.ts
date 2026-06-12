@@ -37,6 +37,8 @@ export async function POST(req: Request) {
       'Genera entre 2 y 5 drivers y entre 3 y 5 sugerencias accionables, priorizadas por impacto descendente. ' +
       'En chart.series incluye un punto por periodo en orden cronológico, con date en formato ISO YYYY-MM, ' +
       'y agrega annotation solo en los puntos relevantes. ' +
+      'Incluye además en followUpQuestions entre 3 y 4 preguntas de seguimiento, cortas y accionables, ' +
+      'que el usuario podría querer hacerle a un analista sobre este análisis. ' +
       `Redacta TODO el contenido textual de la salida (headline, cause, evidence, suggestions, etiquetas) en ${idioma}.`,
     prompt:
       `Métrica a analizar: ${metrica}.\n\n` +

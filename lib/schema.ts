@@ -47,6 +47,9 @@ export const analisisSchema = z.object({
       }),
     )
     .describe('Acciones a futuro priorizadas por impacto'),
+  followUpQuestions: z
+    .array(z.string())
+    .describe('3-4 preguntas de seguimiento, cortas y accionables, que el usuario podría querer hacer sobre este análisis'),
 });
 
 export type Analisis = z.infer<typeof analisisSchema>;
