@@ -66,6 +66,10 @@ const es = {
       error: 'No se pudo responder. Inténtalo de nuevo.',
       empty: 'Hazme una pregunta sobre el análisis.',
     },
+    heroTitle: 'Analiza tu EBITDA fácilmente y sin alucinaciones',
+    heroSubtitle: 'Sube tu Excel y entiende por qué se movió tu métrica — y qué hacer ahora.',
+    examplesTitle: 'Explora ejemplos',
+    examplesSubtitle: 'Resultados de muestra para que veas cómo funciona. Descarga la plantilla y prueba con tus datos.',
 };
 
 export type Messages = typeof es;
@@ -128,6 +132,10 @@ const en: Messages = {
       error: "Couldn't answer. Try again.",
       empty: 'Ask me a question about the analysis.',
     },
+    heroTitle: 'Analyze your EBITDA easily and without hallucinations',
+    heroSubtitle: 'Upload your Excel and understand why your metric moved — and what to do next.',
+    examplesTitle: 'Explore examples',
+    examplesSubtitle: 'Sample results so you can see how it works. Download the template and try it with your data.',
 };
 
 export const messages: Record<Locale, Messages> = { es, en };
