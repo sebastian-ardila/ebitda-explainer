@@ -245,23 +245,31 @@ export default function Home() {
         <div className="space-y-8">
           {/* Headline */}
           {object?.headline ? (
-            <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
-              {object.headline}
-            </h2>
+            <div className="flex items-start gap-2">
+              <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
+                {object.headline}
+              </h2>
+              <AiBadge t={t} className="mt-1 shrink-0" />
+            </div>
           ) : (
             isLoading && <Skeleton className="h-8 w-3/4" />
           )}
 
           {/* Chart */}
           {series.length >= 2 ? (
-            <AnalysisChart
-              series={series}
-              meta={{
-                title: object?.chart?.title,
-                unit: object?.chart?.unit,
-                yLabel: object?.chart?.yLabel,
-              }}
-            />
+            <div className="space-y-2">
+              <div className="flex justify-end">
+                <AiBadge t={t} />
+              </div>
+              <AnalysisChart
+                series={series}
+                meta={{
+                  title: object?.chart?.title,
+                  unit: object?.chart?.unit,
+                  yLabel: object?.chart?.yLabel,
+                }}
+              />
+            </div>
           ) : (
             isLoading && <Skeleton className="h-72 w-full" />
           )}
@@ -269,7 +277,9 @@ export default function Home() {
           {/* Drivers */}
           {(drivers.length > 0 || isLoading) && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-stone-800">{t.whyMoved}</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-stone-800">
+                {t.whyMoved} <AiBadge t={t} />
+              </h2>
               <div className="space-y-3">
                 {drivers.map((d, i) => (
                   <DriverCard
@@ -290,7 +300,9 @@ export default function Home() {
           {/* Suggestions */}
           {(suggestions.length > 0 || isLoading) && (
             <section>
-              <h2 className="mb-3 text-lg font-semibold text-stone-800">{t.whatToDo}</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-stone-800">
+                {t.whatToDo} <AiBadge t={t} />
+              </h2>
               <div className="space-y-3">
                 {suggestions.map((s, i) => (
                   <SuggestionCard
