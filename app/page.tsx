@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { experimental_useObject as useObject } from '@ai-sdk/react';
+import { MessageCircle, Square, ThumbsDown, ThumbsUp, X } from 'lucide-react';
 
 import { analisisSchema } from '@/lib/schema';
 import { detectLocale, messages, type Locale } from '@/lib/i18n';
@@ -357,9 +358,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={handleStop}
-                className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50"
               >
-                ■ {t.stop}
+                <Square size={14} aria-hidden="true" /> {t.stop}
               </button>
             </div>
           )}
@@ -407,25 +408,25 @@ export default function Home() {
                     <span>{t.feedbackQuestion}</span>
                     <button
                       type="button"
-                      aria-label="👍"
+                      aria-label={t.feedbackQuestion + ' — Sí'}
                       onClick={() => {
                         setFeedback('up');
                         track('feedback_thumb', { value: 'up' });
                       }}
-                      className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-emerald-50"
+                      className="inline-flex items-center rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-emerald-50"
                     >
-                      👍
+                      <ThumbsUp size={15} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      aria-label="👎"
+                      aria-label={t.feedbackQuestion + ' — No'}
                       onClick={() => {
                         setFeedback('down');
                         track('feedback_thumb', { value: 'down' });
                       }}
-                      className="rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-red-50"
+                      className="inline-flex items-center rounded-lg border border-stone-300 px-3 py-1.5 hover:bg-red-50"
                     >
-                      👎
+                      <ThumbsDown size={15} aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -462,9 +463,9 @@ export default function Home() {
               type="button"
               aria-label={t.chat.open}
               onClick={() => setChatOpen(true)}
-              className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-2xl text-white shadow-lg hover:bg-emerald-700"
+              className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg hover:bg-emerald-700"
             >
-              💬
+              <MessageCircle size={24} aria-hidden="true" />
             </button>
           )}
           {chatOpen && (
@@ -483,9 +484,7 @@ export default function Home() {
                     onClick={() => setChatOpen(false)}
                     className="rounded-lg p-1 text-stone-500 hover:bg-stone-100"
                   >
-                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <X size={24} aria-hidden="true" />
                   </button>
                 </div>
                 <div className="h-[65vh]">
