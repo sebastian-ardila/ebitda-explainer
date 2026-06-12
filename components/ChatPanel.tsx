@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
+import { Send } from 'lucide-react';
 import type { Locale, Messages } from '@/lib/i18n';
 import { AiBadge } from './AiBadge';
+import { AiAvatar } from './AiAvatar';
 
 function messageText(parts: { type: string; text?: string }[]): string {
   return parts
@@ -54,18 +56,46 @@ export function ChatPanel({
             key={m.id}
             className={
               m.role === 'user'
-                ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-stone-900 px-3 py-2 text-sm text-white'
-                : 'mr-auto max-w-[90%] rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2 text-sm text-stone-800'
+                ? 'ml-auto flex justify-end'
+                : 'flex items-end gap-2'
             }
           >
-            {messageText(m.parts)}
+            {/* Avatar IA (solo mensajes del asistente) */}
+            {m.role !== 'user' && <AiAvatar size="sm" />}
+
+            <div
+              className={
+                m.role === 'user'
+                  ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-stone-900 px-3 py-2 text-sm text-white'
+                  : 'max-w-[90%] rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2 text-sm text-stone-800'
+              }
+            >
+              {messageText(m.parts)}
+            </div>
           </div>
         ))}
+
+        {/* Indicador de "escribiendo" */}
         {busy && (
-          <p className="text-sm text-stone-400" aria-live="polite">
-            …
-          </p>
+          <div className="flex items-end gap-2" aria-live="polite" aria-label={t.chat.placeholder}>
+            <AiAvatar size="sm" />
+            <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm bg-stone-100 px-3 py-2.5">
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
+                style={{ animationDelay: '0ms' }}
+              />
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
+                style={{ animationDelay: '150ms' }}
+              />
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-stone-400 animate-bounce"
+                style={{ animationDelay: '300ms' }}
+              />
+            </div>
+          </div>
         )}
+
         {error && <p className="text-sm text-red-600">{t.chat.error}</p>}
       </div>
 
@@ -105,8 +135,10 @@ export function ChatPanel({
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label={t.chat.send}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
+          <Send size={15} aria-hidden="true" />
           {t.chat.send}
         </button>
       </form>

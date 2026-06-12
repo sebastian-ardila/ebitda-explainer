@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import type { Locale, Messages } from '@/lib/i18n';
 import { LanguageToggle } from './LanguageToggle';
 
@@ -68,13 +69,7 @@ export function AppHeader({
           onClick={() => setOpen((v) => !v)}
           className="rounded-lg p-2 text-stone-700 hover:bg-stone-100 sm:hidden"
         >
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-            {open ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
+          {open ? <X size={24} strokeWidth={1.8} /> : <Menu size={24} strokeWidth={1.8} />}
         </button>
       </div>
 
