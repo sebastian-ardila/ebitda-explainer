@@ -29,6 +29,7 @@ import { AppHeader } from '@/components/AppHeader';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { SampleFileCard } from '@/components/SampleFileCard';
 import { AiBadge } from '@/components/AiBadge';
+import { AiAvatar } from '@/components/AiAvatar';
 import { ChatPanel } from '@/components/ChatPanel';
 
 type Stage = 'upload' | 'confirm' | 'result';
@@ -262,6 +263,7 @@ export default function Home() {
             onPeriodChange={setPeriodCol}
             onConfirm={() => startAnalysis(rows, metric, periodCol)}
             onBack={handleReset}
+            locale={locale}
           />
         </>
       )}
@@ -269,13 +271,15 @@ export default function Home() {
       {stage === 'result' && (
         <div className="lg:flex lg:gap-8">
           <div className="min-w-0 flex-1 space-y-8">
-          {/* Headline */}
+          {/* Headline — presentado como mensaje de la IA */}
           {object?.headline ? (
-            <div className="flex items-start gap-2">
-              <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
-                {object.headline}
-              </h2>
-              <AiBadge t={t} className="mt-1 shrink-0" />
+            <div className="flex items-start gap-3">
+              <AiAvatar size="md" className="mt-0.5 shrink-0" />
+              <div className="rounded-2xl rounded-tl-sm bg-emerald-50/60 px-4 py-3 ring-1 ring-emerald-100">
+                <h2 className="text-xl font-bold leading-snug text-stone-900 sm:text-2xl">
+                  {object.headline}
+                </h2>
+              </div>
             </div>
           ) : (
             isLoading && <Skeleton className="h-8 w-3/4" />
