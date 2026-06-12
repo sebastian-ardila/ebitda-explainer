@@ -2,8 +2,7 @@
 
 import type { ColumnInfo, Row } from '@/lib/parse';
 import type { Messages } from '@/lib/i18n';
-
-const PREVIEW_ROWS = 6;
+import { GlossaryTerm } from './GlossaryTerm';
 
 export function ColumnConfirm({
   t,
@@ -15,6 +14,7 @@ export function ColumnConfirm({
   onPeriodChange,
   onConfirm,
   onBack,
+  locale = 'es',
 }: {
   t: Messages;
   rows: Row[];
@@ -25,6 +25,8 @@ export function ColumnConfirm({
   onPeriodChange: (value: string) => void;
   onConfirm: () => void;
   onBack: () => void;
+  /** locale para tooltips de glosario — default 'es' hasta que page.tsx pase la prop real */
+  locale?: 'es' | 'en';
 }) {
   const headers = columns.all;
 
@@ -32,22 +34,38 @@ export function ColumnConfirm({
     <div className="space-y-6">
       <h2 className="text-xl font-semibold text-stone-800">{t.previewTitle}</h2>
 
-      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+      {/* Tabla con scroll vertical y sticky header */}
+      <div className="max-h-[420px] overflow-y-auto overflow-x-auto rounded-xl border border-stone-200 bg-white">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-stone-200 bg-stone-50 text-left">
+            <tr className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50 text-left">
               {headers.map((h) => (
-                <th key={h} className="whitespace-nowrap px-3 py-2 font-medium text-stone-600">
-                  {h}
+                <th
+                  key={h}
+                  className="whitespace-nowrap px-3 py-2 font-medium text-stone-600"
+                >
+                  <GlossaryTerm term={h} locale={locale}>
+                    {h}
+                  </GlossaryTerm>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.slice(0, PREVIEW_ROWS).map((row, i) => (
-              <tr key={i} className="border-b border-stone-100 last:border-0">
+            {rows.map((row, i) => (
+              <tr
+                key={i}
+                className="border-b border-stone-100 last:border-0 even:bg-stone-50/50 hover:bg-emerald-50/40 transition-colors"
+              >
                 {headers.map((h) => (
-                  <td key={h} className="whitespace-nowrap px-3 py-2 text-stone-700">
+                  <td
+                    key={h}
+                    className={`whitespace-nowrap px-3 py-2 text-stone-700 ${
+                      typeof row[h] === 'number'
+                        ? 'text-right tabular-nums'
+                        : ''
+                    }`}
+                  >
                     {row[h] == null ? '' : String(row[h])}
                   </td>
                 ))}
@@ -55,11 +73,6 @@ export function ColumnConfirm({
             ))}
           </tbody>
         </table>
-        {rows.length > PREVIEW_ROWS && (
-          <p className="px-3 py-2 text-xs text-stone-400">
-            +{rows.length - PREVIEW_ROWS} …
-          </p>
-        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
