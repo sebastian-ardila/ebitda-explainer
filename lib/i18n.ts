@@ -45,6 +45,26 @@ const es = {
     },
     disclaimer:
       'Este análisis es generado por IA y no constituye asesoría financiera profesional. Es solo una herramienta de apoyo; para decisiones importantes, consulta a un experto.',
+    menu: { home: 'Inicio', template: 'Plantilla', open: 'Abrir menú', close: 'Cerrar menú' },
+    crumb: { home: 'Inicio', preview: 'Vista previa', result: 'Análisis' },
+    sampleData: 'Datos de ejemplo',
+    sampleFileName: 'ejemplo-ebitda.xlsx',
+    viewData: 'Ver datos',
+    rowsLabel: (n: number) => `${n} filas`,
+    stop: 'Detener',
+    stopped: 'Análisis detenido.',
+    resume: 'Reanudar',
+    aiBadge: 'IA',
+    chat: {
+      title: 'Pregunta sobre tu análisis',
+      placeholder: 'Escribe tu pregunta…',
+      send: 'Enviar',
+      suggested: 'Preguntas sugeridas',
+      open: 'Abrir chat',
+      close: 'Cerrar chat',
+      error: 'No se pudo responder. Inténtalo de nuevo.',
+      empty: 'Hazme una pregunta sobre el análisis.',
+    },
 };
 
 export type Messages = typeof es;
@@ -86,6 +106,26 @@ const en: Messages = {
     },
     disclaimer:
       'This analysis is AI-generated and does not constitute professional financial advice. It is a support tool only; for important decisions, consult a qualified expert.',
+    menu: { home: 'Home', template: 'Template', open: 'Open menu', close: 'Close menu' },
+    crumb: { home: 'Home', preview: 'Preview', result: 'Analysis' },
+    sampleData: 'Sample data',
+    sampleFileName: 'ejemplo-ebitda.xlsx',
+    viewData: 'View data',
+    rowsLabel: (n: number) => `${n} rows`,
+    stop: 'Stop',
+    stopped: 'Analysis stopped.',
+    resume: 'Resume',
+    aiBadge: 'AI',
+    chat: {
+      title: 'Ask about your analysis',
+      placeholder: 'Type your question…',
+      send: 'Send',
+      suggested: 'Suggested questions',
+      open: 'Open chat',
+      close: 'Close chat',
+      error: "Couldn't answer. Try again.",
+      empty: 'Ask me a question about the analysis.',
+    },
 };
 
 export const messages: Record<Locale, Messages> = { es, en };
