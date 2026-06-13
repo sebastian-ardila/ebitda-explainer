@@ -47,7 +47,7 @@ export function DriverCard({
       {cause && <p className="text-sm leading-relaxed text-stone-700">{cause}</p>}
       {chips.length > 0 && (
         <div className="mt-3">
-          <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-stone-400">
+          <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-stone-500">
             {t.evidence}
           </p>
           <div className="flex flex-wrap gap-1.5">

@@ -21,6 +21,7 @@ export function ColumnConfirm({
   onPeriodChange,
   onConfirm,
   analyzing = false,
+  onGoToAnalysis,
   locale = 'es',
 }: {
   t: Messages;
@@ -33,6 +34,8 @@ export function ColumnConfirm({
   onConfirm: () => void;
   /** Hay un análisis generándose; deshabilita el botón. */
   analyzing?: boolean;
+  /** Ir a la pestaña de análisis (visible mientras se genera). */
+  onGoToAnalysis?: () => void;
   locale?: 'es' | 'en';
 }) {
   const headers = columns.all;
@@ -115,11 +118,20 @@ export function ColumnConfirm({
             <Play size={15} aria-hidden="true" />
             {analyzing ? t.analyzing : t.analyze}
           </button>
+          {analyzing && onGoToAnalysis && (
+            <button
+              type="button"
+              onClick={onGoToAnalysis}
+              className="w-full text-center text-xs font-semibold text-emerald-700 underline-offset-2 hover:underline"
+            >
+              {t.viewProgress} →
+            </button>
+          )}
         </div>
       </div>
 
       {/* ── Vista previa de la tabla, plegable (ancho completo) ── */}
-      <details className="group rounded-lg border border-stone-200 bg-white">
+      <details open className="group rounded-lg border border-stone-200 bg-white">
         <summary className="flex items-center justify-between px-3 py-2 text-xs font-medium text-stone-600 transition-colors hover:text-stone-900 [&::-webkit-details-marker]:hidden">
           {t.viewData}
           <ChevronDown

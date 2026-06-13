@@ -75,7 +75,11 @@ export function AnalysisChart({
   meta: ChartMeta;
 }) {
   return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+    <div
+      role="img"
+      aria-label={meta.title ?? meta.yLabel ?? 'Chart'}
+      className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6"
+    >
       {(meta.title || meta.unit) && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {meta.title && (
@@ -100,14 +104,14 @@ export function AnalysisChart({
             <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
             <XAxis
               dataKey="date"
-              tick={{ fontSize: 12, fill: '#78716c' }}
+              tick={{ fontSize: 12, fill: '#57534e' }}
               tickMargin={8}
               axisLine={{ stroke: '#e7e5e4' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fontSize: 12, fill: '#78716c' }}
-              width={56}
+              tick={{ fontSize: 11, fill: '#57534e' }}
+              width={44}
               axisLine={false}
               tickLine={false}
               label={

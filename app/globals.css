@@ -130,13 +130,57 @@ button:disabled,
   background: transparent;
 }
 
+/* Flotación lenta para acentos decorativos del landing */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* Orbe de gradiente animado (fondo del CTA / secciones) */
+@keyframes orb-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(3%, -4%) scale(1.08);
+  }
+  66% {
+    transform: translate(-3%, 3%) scale(0.96);
+  }
+}
+.animate-orb {
+  animation: orb-drift 14s ease-in-out infinite;
+}
+
+/* Brillo que recorre un borde/botón */
+@keyframes sheen {
+  0% {
+    background-position: -160% 0;
+  }
+  60%,
+  100% {
+    background-position: 260% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .fade-rise,
   .skeleton-shimmer,
-  .soft-pulse {
+  .soft-pulse,
+  .animate-float,
+  .animate-orb {
     animation: none;
   }
   .btn-press:active:not(:disabled) {

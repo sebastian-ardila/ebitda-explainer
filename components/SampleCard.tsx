@@ -1,11 +1,10 @@
-import { Eye, Play, Download, FileUp } from 'lucide-react';
+import { Download, FileUp, Play } from 'lucide-react';
 import type { Messages } from '@/lib/i18n';
 import { Sparkline } from './Sparkline';
 
 /**
- * Tarjeta de un dataset de ejemplo ejecutable (panel lateral). Muestra título,
- * un resumen muy breve de cómo se verá la gráfica + mini-sparkline, y permite
- * verlo, analizarlo o descargar su plantilla.
+ * Fila compacta de un dataset (panel lateral). Toda la tarjeta abre la vista
+ * de datos; el botón ▶ lanza el análisis directamente y ⬇ descarga la plantilla.
  */
 export function SampleCard({
   t,
@@ -26,58 +25,58 @@ export function SampleCard({
   onView: () => void;
   onAnalyze: () => void;
   onDownload?: () => void;
-  /** Resalta la tarjeta (p. ej. el archivo subido por el usuario). */
+  /** Dataset actualmente cargado. */
   highlighted?: boolean;
 }) {
   return (
     <div
-      className={`rounded-xl border p-3 ${
+      className={`flex items-center gap-2 rounded-xl border p-2 pl-2.5 transition-colors ${
         highlighted
-          ? 'border-emerald-300 bg-emerald-50/50 ring-1 ring-emerald-200'
-          : 'border-stone-200 bg-stone-50/60'
+          ? 'border-emerald-300 bg-emerald-50/60 ring-1 ring-emerald-200'
+          : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50/60'
       }`}
     >
-      <div className="mb-2.5 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-stone-800">
+      <button
+        type="button"
+        onClick={onView}
+        title={t.viewData}
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+      >
+        <Sparkline values={values} className="h-7 w-12 shrink-0" />
+        <span className="min-w-0">
+          <span className="flex items-center gap-1 text-[13px] font-medium text-stone-800">
             {highlighted && (
-              <FileUp size={14} className="shrink-0 text-emerald-600" aria-hidden="true" />
+              <FileUp size={12} className="shrink-0 text-emerald-600" aria-hidden="true" />
             )}
             <span className="truncate">{title}</span>
-          </p>
-          <p className="mt-0.5 text-xs leading-snug text-stone-500">{summary}</p>
-          <p className="mt-1 text-[11px] text-stone-400">{t.rowsLabel(rowCount)}</p>
-        </div>
-        <Sparkline values={values} className="h-9 w-16 shrink-0" />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onView}
-          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50"
-        >
-          <Eye size={14} aria-hidden="true" />
-          {t.viewData}
-        </button>
+          </span>
+          <span className="block truncate text-[11px] leading-snug text-stone-500">
+            {summary} · {t.rowsLabel(rowCount)}
+          </span>
+        </span>
+      </button>
+      <div className="flex shrink-0 items-center gap-1">
+        {onDownload && (
+          <button
+            type="button"
+            onClick={onDownload}
+            aria-label={t.downloadTemplate}
+            title={t.downloadTemplate}
+            className="btn-press grid h-8 w-8 place-items-center rounded-lg text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-700"
+          >
+            <Download size={14} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           onClick={onAnalyze}
-          className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-stone-700"
+          aria-label={t.analyze}
+          title={t.analyze}
+          className="btn-press grid h-8 w-8 place-items-center rounded-lg bg-emerald-600 text-white transition-colors hover:bg-emerald-700"
         >
           <Play size={14} aria-hidden="true" />
-          {t.analyze}
         </button>
       </div>
-      {onDownload && (
-        <button
-          type="button"
-          onClick={onDownload}
-          className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-stone-500 underline-offset-2 transition-colors hover:text-stone-800 hover:underline"
-        >
-          <Download size={12} aria-hidden="true" />
-          {t.downloadTemplate}
-        </button>
-      )}
     </div>
   );
 }

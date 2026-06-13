@@ -95,6 +95,7 @@ export function ChatPanel({
   onExpand,
   analyzing = false,
   onStopAnalysis,
+  ask = null,
 }: {
   t: Messages;
   locale: Locale;
@@ -108,6 +109,8 @@ export function ChatPanel({
   analyzing?: boolean;
   /** Detener el análisis principal. */
   onStopAnalysis?: () => void;
+  /** Pregunta enviada desde fuera (p. ej. al tocar una sugerencia). */
+  ask?: { id: number; text: string } | null;
 }) {
   const [transport] = useState(() => new DefaultChatTransport({ api: '/api/chat' }));
   const [input, setInput] = useState('');
@@ -124,6 +127,15 @@ export function ChatPanel({
   // Mientras se genera el análisis o se transmite una respuesta del chat, el
   // botón de acción del composer es "Detener" (como en los chats de LLM).
   const actionBusy = analyzing || chatBusy;
+
+  // Pregunta entrante desde fuera (clic en una sugerencia del análisis).
+  const lastAskId = useRef(0);
+  useEffect(() => {
+    if (!ask || ask.id === lastAskId.current) return;
+    lastAskId.current = ask.id;
+    if (!actionBusy) send(ask.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ask]);
 
   function send(text: string) {
     const value = text.trim();
@@ -229,7 +241,7 @@ export function ChatPanel({
             disabled={analyzing}
             placeholder={analyzing ? t.analyzing : t.chat.placeholder}
             style={{ outline: 'none', boxShadow: 'none' }}
-            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-stone-800 placeholder:text-stone-400 disabled:text-stone-400"
+            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-base text-stone-800 placeholder:text-stone-400 disabled:text-stone-400 sm:text-sm"
           />
           <button
             type="button"

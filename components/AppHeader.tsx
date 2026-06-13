@@ -1,58 +1,35 @@
 'use client';
 
-import { useState } from 'react';
-import { Menu, TrendingUp, X } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, TrendingUp } from 'lucide-react';
 import type { Locale, Messages } from '@/lib/i18n';
 import { LanguageToggle } from './LanguageToggle';
 
+/**
+ * Cabecera de la herramienta. Misma estructura que la cabecera de la landing
+ * (barra full-width, inner max-w-6xl, mismo padding) para que ambas se sientan
+ * el mismo producto. Acción contextual única: Nuevo análisis.
+ */
 export function AppHeader({
   t,
   locale,
   onLocaleChange,
-  onHome,
-  onTemplate,
+  onNewAnalysis,
+  showNewAnalysis = false,
 }: {
   t: Messages;
   locale: Locale;
   onLocaleChange: (next: Locale) => void;
-  onHome: () => void;
-  onTemplate: () => void;
+  onNewAnalysis: () => void;
+  showNewAnalysis?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-
-  const links = (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          onHome();
-          setOpen(false);
-        }}
-        className="text-sm font-medium text-stone-600 hover:text-stone-900"
-      >
-        {t.menu.home}
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onTemplate();
-          setOpen(false);
-        }}
-        className="text-sm font-medium text-stone-600 hover:text-stone-900"
-      >
-        {t.menu.template}
-      </button>
-      <LanguageToggle locale={locale} onChange={onLocaleChange} />
-    </>
-  );
-
   return (
-    <header className="sticky top-0 z-30 -mx-4 mb-6 border-b border-stone-200/70 bg-[#fafaf9]/85 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
-      <div className="flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={onHome}
-          className="inline-flex items-center gap-2 text-left text-xl font-bold tracking-tight text-stone-900"
+    <header className="sticky top-0 z-30 border-b border-stone-200/60 bg-[#fafaf9]/80 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link
+          href="/"
+          aria-label={`${t.appName} — ${t.menu.home}`}
+          className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900"
         >
           <span
             aria-hidden="true"
@@ -61,33 +38,23 @@ export function AppHeader({
             <TrendingUp size={15} strokeWidth={2.5} />
           </span>
           {t.appName}
-        </button>
+        </Link>
 
-        {/* Escritorio */}
-        <nav className="hidden items-center gap-5 sm:flex">{links}</nav>
-
-        {/* Móvil: hamburguesa */}
-        <button
-          type="button"
-          aria-label={open ? t.menu.close : t.menu.open}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-          className="rounded-lg p-2 text-stone-700 hover:bg-stone-100 sm:hidden"
-        >
-          {open ? <X size={24} strokeWidth={1.8} /> : <Menu size={24} strokeWidth={1.8} />}
-        </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {showNewAnalysis && (
+            <button
+              type="button"
+              onClick={onNewAnalysis}
+              className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-stone-700"
+            >
+              <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
+              <span className="hidden sm:inline">{t.menu.newAnalysis}</span>
+              <span className="sm:hidden">{t.menu.newAnalysisShort}</span>
+            </button>
+          )}
+          <LanguageToggle locale={locale} onChange={onLocaleChange} />
+        </div>
       </div>
-
-      {/* Panel móvil desplegable */}
-      {open && (
-        <nav
-          id="mobile-menu"
-          className="mt-3 flex flex-col items-start gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:hidden"
-        >
-          {links}
-        </nav>
-      )}
     </header>
   );
 }

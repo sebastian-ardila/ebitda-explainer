@@ -4,8 +4,8 @@ import { Check, LoaderCircle } from 'lucide-react';
 import type { Messages } from '@/lib/i18n';
 
 /**
- * Checklist de progreso del análisis: reacciona a las partes del objeto
- * que van llegando por streaming (gráfica → causas → sugerencias).
+ * Progreso del análisis como pills horizontales que reaccionan a las partes
+ * del objeto que llegan por streaming (gráfica → causas → sugerencias).
  */
 export function AnalysisProgress({
   t,
@@ -27,49 +27,31 @@ export function AnalysisProgress({
   const activeIdx = steps.findIndex((s) => !s.done);
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="fade-rise rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-    >
-      <ol className="space-y-2.5">
-        {steps.map((step, i) => {
-          const active = i === activeIdx;
-          const pending = !step.done && !active;
-          return (
-            <li key={i} className="flex items-center gap-2.5 text-sm">
-              {step.done ? (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                  <Check size={12} strokeWidth={3} aria-hidden="true" />
-                </span>
-              ) : active ? (
-                <LoaderCircle
-                  size={20}
-                  className="animate-spin text-emerald-600"
-                  aria-hidden="true"
-                />
-              ) : (
-                <span className="flex h-5 w-5 items-center justify-center">
-                  <span className="h-1.5 w-1.5 rounded-full bg-stone-300" />
-                </span>
-              )}
-              <span
-                className={
-                  step.done
-                    ? 'text-stone-500 line-through decoration-stone-300'
-                    : active
-                      ? 'soft-pulse font-medium text-stone-800'
-                      : pending
-                        ? 'text-stone-400'
-                        : ''
-                }
-              >
-                {step.label}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+    <div role="status" aria-live="polite" className="fade-rise flex flex-wrap items-center gap-2">
+      {steps.map((step, i) => {
+        const active = i === activeIdx;
+        return (
+          <span
+            key={i}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+              step.done
+                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                : active
+                  ? 'soft-pulse bg-white text-stone-800 ring-1 ring-stone-300'
+                  : 'bg-stone-100 text-stone-400'
+            }`}
+          >
+            {step.done ? (
+              <Check size={12} strokeWidth={3} aria-hidden="true" />
+            ) : active ? (
+              <LoaderCircle size={12} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <span className="h-1.5 w-1.5 rounded-full bg-stone-300" aria-hidden="true" />
+            )}
+            {step.label}
+          </span>
+        );
+      })}
     </div>
   );
 }

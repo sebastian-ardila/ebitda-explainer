@@ -8,12 +8,15 @@ export function FileDrop({
   onFile,
   onError,
   compact = false,
+  slim = false,
 }: {
   t: Messages;
   onFile: (file: File) => void;
   onError: (message: string) => void;
   /** Variante compacta para usar dentro de un panel lateral. */
   compact?: boolean;
+  /** Variante mínima de una fila ("subir otro archivo") cuando ya hay datos. */
+  slim?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -30,6 +33,56 @@ export function FileDrop({
       return;
     }
     onFile(file);
+  }
+
+  if (slim) {
+    return (
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handleFile(e.dataTransfer.files?.[0]);
+        }}
+        className={`flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed px-3 py-2.5 text-xs font-medium transition-all ${
+          dragging
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+            : 'border-stone-300 text-stone-500 hover:border-emerald-400 hover:text-stone-800'
+        }`}
+      >
+        <svg
+          aria-hidden="true"
+          className="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.8}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+          />
+        </svg>
+        {t.uploadAnother}
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          className="hidden"
+          onChange={(e) => {
+            handleFile(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </button>
+    );
   }
 
   return (
