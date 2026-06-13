@@ -218,14 +218,14 @@ export function ChatPanel({
         }}
         className="p-3"
       >
-        <div className="flex items-center gap-2 rounded-2xl border border-stone-300 bg-white px-3 py-1.5 transition-colors focus-within:border-emerald-500">
+        <div className="flex items-center gap-2 rounded-full border border-stone-300 bg-white py-1.5 pl-4 pr-1.5 transition focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/20">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onFocus={onExpand}
             disabled={analyzing}
             placeholder={analyzing ? t.analyzing : t.chat.placeholder}
-            className="flex-1 bg-transparent py-1.5 text-sm focus:outline-none disabled:text-stone-400"
+            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-stone-800 placeholder:text-stone-400 outline-none focus:outline-none focus-visible:outline-none disabled:text-stone-400"
           />
           <button
             type="button"
