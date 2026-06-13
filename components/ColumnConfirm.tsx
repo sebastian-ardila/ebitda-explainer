@@ -4,11 +4,12 @@ import { ChevronDown, Play } from 'lucide-react';
 import type { ColumnInfo, Row } from '@/lib/parse';
 import type { Messages } from '@/lib/i18n';
 import { GlossaryTerm } from './GlossaryTerm';
-import { Sparkline } from './Sparkline';
+import { AnalysisChart, type ChartPoint } from './AnalysisChart';
 
 /**
- * Panel compacto de configuración del análisis (pensado para columna lateral):
- * selección de métrica/periodo, resumen con sparkline y vista previa plegable.
+ * Panel de configuración del análisis: gráfico de la métrica a la izquierda y
+ * los selectores (métrica/periodo) + acción a la derecha; debajo, la tabla
+ * completa plegable.
  */
 export function ColumnConfirm({
   t,
@@ -40,9 +41,10 @@ export function ColumnConfirm({
   const orderedHeaders = [
     ...new Set([periodCol, metric, ...headers].filter((h) => headers.includes(h))),
   ];
-  const metricValues = rows
-    .map((r) => Number(r[metric]))
-    .filter((v) => Number.isFinite(v));
+
+  const series: ChartPoint[] = rows
+    .map((r) => ({ date: String(r[periodCol] ?? ''), value: Number(r[metric]) }))
+    .filter((p) => p.date !== '' && Number.isFinite(p.value));
 
   function colHighlight(h: string): string {
     if (h === metric) return 'bg-emerald-50/80';
@@ -50,52 +52,73 @@ export function ColumnConfirm({
   }
 
   return (
-    <div className="space-y-3">
-      <label className="block">
-        <span className="mb-1 flex items-center gap-2 text-xs font-medium text-stone-600">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-          {t.metricLabel}
-        </span>
-        <select
-          value={metric}
-          onChange={(e) => onMetricChange(e.target.value)}
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-emerald-500 focus:outline-none"
-        >
-          {columns.numeric.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="block">
-        <span className="mb-1 flex items-center gap-2 text-xs font-medium text-stone-600">
-          <span className="h-2 w-2 rounded-full bg-sky-400" aria-hidden="true" />
-          {t.periodLabel}
-        </span>
-        <select
-          value={periodCol}
-          onChange={(e) => onPeriodChange(e.target.value)}
-          className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-emerald-500 focus:outline-none"
-        >
-          {headers.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {/* Resumen con vista previa de la serie */}
-      {metricValues.length >= 2 && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
-          <p className="text-xs text-stone-600">{t.analyzeSummary(metric, metricValues.length)}</p>
-          <Sparkline values={metricValues} className="mt-2 h-7 w-full" />
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        {/* ── Izquierda: gráfico de la métrica seleccionada ── */}
+        <div className="rounded-xl border border-stone-200 bg-white p-3">
+          {series.length >= 2 ? (
+            <AnalysisChart series={series} meta={{ title: metric, yLabel: metric }} />
+          ) : (
+            <div className="flex h-44 items-center justify-center text-center text-sm text-stone-400">
+              {t.dataHint}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-stone-600">
+            {t.analyzeSummary(metric, series.length)}
+          </p>
         </div>
-      )}
 
-      {/* Vista previa de la tabla, plegable */}
+        {/* ── Derecha: selección de columnas + acción ── */}
+        <div className="space-y-3">
+          <label className="block">
+            <span className="mb-1 flex items-center gap-2 text-xs font-medium text-stone-600">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+              {t.metricLabel}
+            </span>
+            <select
+              value={metric}
+              onChange={(e) => onMetricChange(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-emerald-500 focus:outline-none"
+            >
+              {columns.numeric.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1 flex items-center gap-2 text-xs font-medium text-stone-600">
+              <span className="h-2 w-2 rounded-full bg-sky-400" aria-hidden="true" />
+              {t.periodLabel}
+            </span>
+            <select
+              value={periodCol}
+              onChange={(e) => onPeriodChange(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm transition-colors focus:border-emerald-500 focus:outline-none"
+            >
+              {headers.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={!metric || !periodCol || analyzing}
+            className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Play size={15} aria-hidden="true" />
+            {analyzing ? t.analyzing : t.analyze}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Vista previa de la tabla, plegable (ancho completo) ── */}
       <details className="group rounded-lg border border-stone-200 bg-white">
         <summary className="flex items-center justify-between px-3 py-2 text-xs font-medium text-stone-600 transition-colors hover:text-stone-900 [&::-webkit-details-marker]:hidden">
           {t.viewData}
@@ -105,7 +128,7 @@ export function ColumnConfirm({
             aria-hidden="true"
           />
         </summary>
-        <div className="scroll-thin max-h-56 overflow-auto overscroll-x-contain border-t border-stone-100">
+        <div className="scroll-thin max-h-64 overflow-auto overscroll-x-contain border-t border-stone-100">
           <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
               <tr className="text-left">
@@ -166,16 +189,6 @@ export function ColumnConfirm({
           </table>
         </div>
       </details>
-
-      <button
-        type="button"
-        onClick={onConfirm}
-        disabled={!metric || !periodCol || analyzing}
-        className="btn-press inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Play size={15} aria-hidden="true" />
-        {analyzing ? t.analyzing : t.analyze}
-      </button>
     </div>
   );
 }
