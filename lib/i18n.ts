@@ -90,6 +90,9 @@ const es = {
     emptyTitle: 'Tu análisis aparecerá aquí',
     emptySubtitle:
       'Sube un archivo o prueba con los datos de ejemplo para ver la gráfica, las causas y las recomendaciones.',
+    tabs: { data: 'Datos', analysis: 'Análisis' },
+    dataHint: 'Carga un archivo o elige un ejemplo para ver y confirmar los datos.',
+    yourFile: 'Tu archivo',
 };
 
 export type Messages = typeof es;
@@ -176,6 +179,9 @@ const en: Messages = {
     emptyTitle: 'Your analysis will appear here',
     emptySubtitle:
       'Upload a file or try the sample data to see the chart, causes, and recommendations.',
+    tabs: { data: 'Data', analysis: 'Analysis' },
+    dataHint: 'Upload a file or pick an example to view and confirm the data.',
+    yourFile: 'Your file',
 };
 
 export const messages: Record<Locale, Messages> = { es, en };

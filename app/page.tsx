@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Play,
   Sparkles,
+  Table,
   ThumbsDown,
   ThumbsUp,
   TrendingUp,
@@ -28,6 +29,7 @@ import {
   downloadDatasetXlsx,
   type SampleDataset,
 } from '@/lib/mock-results';
+import { trendSummary } from '@/lib/trend';
 import { track } from '@/lib/analytics';
 
 import { FileDrop } from '@/components/FileDrop';
@@ -71,6 +73,8 @@ export default function Home() {
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [stopped, setStopped] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'data' | 'analysis'>('analysis');
+  const [userDataset, setUserDataset] = useState<SampleDataset | null>(null);
   const [lastPayload, setLastPayload] = useState<{
     tablaMarkdown: string;
     metrica: string;
@@ -103,6 +107,7 @@ export default function Home() {
     track('analysis_started', { metric: metrica });
     submit({ tablaMarkdown, metrica, locale: localeOverride ?? locale });
     setChatOpen(true);
+    setActiveTab('analysis');
     // En móvil (una columna) lleva al usuario hasta el resultado.
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
       requestAnimationFrame(() =>
@@ -121,10 +126,21 @@ export default function Home() {
         return;
       }
       track('file_uploaded', { rows: parsed.length });
-      setRows(parsed);
-      setColumns(cols);
-      setMetric(cols.numeric[0]);
-      setPeriodCol(cols.period ?? cols.all[0]);
+      // Preview tipo "ejemplo": tarjeta con título, resumen de tendencia y
+      // mini-gráfico, derivados de forma determinista del archivo. El usuario
+      // luego pulsa "Ver datos" o "Analizar".
+      const metricCol = cols.numeric[0];
+      const period = cols.period ?? cols.all[0];
+      const values = parsed.map((r) => Number(r[metricCol]) || 0);
+      const baseName = file.name.replace(/\.[^./\\]+$/, '') || file.name;
+      setUserDataset({
+        id: 'user',
+        name: { es: baseName, en: baseName },
+        summary: trendSummary(values),
+        rows: parsed,
+        metric: metricCol,
+        periodCol: period,
+      });
       if (!cols.period) setUploadError(t.errors.noPeriod);
     } catch (e) {
       const code = e instanceof Error ? e.message : '';
@@ -145,6 +161,7 @@ export default function Home() {
   function verDataset(d: SampleDataset) {
     track('example_loaded', { mode: 'preview', id: d.id });
     loadDataset(d);
+    setActiveTab('data');
   }
 
   function analizarDataset(d: SampleDataset) {
@@ -188,6 +205,8 @@ export default function Home() {
     setFeedback(null);
     setStopped(false);
     setChatOpen(false);
+    setUserDataset(null);
+    setActiveTab('analysis');
     setLastPayload(null);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -274,6 +293,21 @@ export default function Home() {
                 {uploadError}
               </p>
             )}
+            {userDataset && (
+              <div className="mt-3 space-y-2.5">
+                <h3 className="text-xs font-medium text-stone-500">{t.yourFile}</h3>
+                <SampleCard
+                  t={t}
+                  title={userDataset.name[locale]}
+                  summary={userDataset.summary[locale]}
+                  rowCount={userDataset.rows.length}
+                  values={userDataset.rows.map((r) => Number(r[userDataset.metric]) || 0)}
+                  onView={() => verDataset(userDataset)}
+                  onAnalyze={() => analizarDataset(userDataset)}
+                />
+              </div>
+            )}
+
             <div className="mt-3 space-y-2.5">
               <h3 className="text-xs font-medium text-stone-500">{t.examplesTitle}</h3>
               {SAMPLE_DATASETS.map((d) => (
@@ -293,12 +327,52 @@ export default function Home() {
             <p className="mt-3 text-[11px] leading-relaxed text-stone-400">{t.privacyNote}</p>
           </section>
 
-          {rows && columns && (
-            <section className="fade-rise rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-800">
-                <StepBadge n={2} />
-                {t.steps.confirm}
-              </h2>
+        </aside>
+
+        {/* ── Columna derecha: resultado ── */}
+        <section ref={resultRef} className="min-w-0 scroll-mt-20">
+          {/* Pestañas: Datos / Análisis */}
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-stone-200">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('data')}
+                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                  activeTab === 'data'
+                    ? 'border-stone-900 text-stone-900'
+                    : 'border-transparent text-stone-500 hover:text-stone-800'
+                }`}
+              >
+                {t.tabs.data}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('analysis')}
+                className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                  activeTab === 'analysis'
+                    ? 'border-stone-900 text-stone-900'
+                    : 'border-transparent text-stone-500 hover:text-stone-800'
+                }`}
+              >
+                {t.tabs.analysis}
+                {isLoading && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"
+                  />
+                )}
+              </button>
+            </div>
+            {lastPayload && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+                <Sparkles size={12} aria-hidden="true" />
+                {lastPayload.metrica}
+              </span>
+            )}
+          </div>
+
+          {activeTab === 'data' ? (
+            rows && columns ? (
               <ColumnConfirm
                 t={t}
                 rows={rows}
@@ -311,26 +385,18 @@ export default function Home() {
                 analyzing={isLoading}
                 locale={locale}
               />
-            </section>
-          )}
-        </aside>
-
-        {/* ── Columna derecha: resultado ── */}
-        <section ref={resultRef} className="min-w-0 scroll-mt-20">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-800">
-              <StepBadge n={3} />
-              {t.steps.result}
-            </h2>
-            {lastPayload && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
-                <Sparkles size={12} aria-hidden="true" />
-                {lastPayload.metrica}
-              </span>
-            )}
-          </div>
-
-          {!hasAnalysis && !isLoading ? (
+            ) : (
+              <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-stone-200 bg-white/60 p-8 text-center">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl bg-stone-100 text-stone-400"
+                >
+                  <Table size={22} />
+                </span>
+                <p className="max-w-sm text-sm text-stone-500">{t.dataHint}</p>
+              </div>
+            )
+          ) : !hasAnalysis && !isLoading ? (
             /* Estado vacío */
             <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-stone-200 bg-white/60 p-8 text-center">
               <span

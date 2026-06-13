@@ -24,7 +24,7 @@ export function SampleCard({
   values: number[];
   onView: () => void;
   onAnalyze: () => void;
-  onDownload: () => void;
+  onDownload?: () => void;
 }) {
   return (
     <div className="rounded-xl border border-stone-200 bg-stone-50/60 p-3">
@@ -54,14 +54,16 @@ export function SampleCard({
           {t.analyze}
         </button>
       </div>
-      <button
-        type="button"
-        onClick={onDownload}
-        className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-stone-500 underline-offset-2 transition-colors hover:text-stone-800 hover:underline"
-      >
-        <Download size={12} aria-hidden="true" />
-        {t.downloadTemplate}
-      </button>
+      {onDownload && (
+        <button
+          type="button"
+          onClick={onDownload}
+          className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-stone-500 underline-offset-2 transition-colors hover:text-stone-800 hover:underline"
+        >
+          <Download size={12} aria-hidden="true" />
+          {t.downloadTemplate}
+        </button>
+      )}
     </div>
   );
 }
