@@ -1,4 +1,4 @@
-import { Eye, Play, Download } from 'lucide-react';
+import { Eye, Play, Download, FileUp } from 'lucide-react';
 import type { Messages } from '@/lib/i18n';
 import { Sparkline } from './Sparkline';
 
@@ -16,6 +16,7 @@ export function SampleCard({
   onView,
   onAnalyze,
   onDownload,
+  highlighted = false,
 }: {
   t: Messages;
   title: string;
@@ -25,12 +26,25 @@ export function SampleCard({
   onView: () => void;
   onAnalyze: () => void;
   onDownload?: () => void;
+  /** Resalta la tarjeta (p. ej. el archivo subido por el usuario). */
+  highlighted?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50/60 p-3">
+    <div
+      className={`rounded-xl border p-3 ${
+        highlighted
+          ? 'border-emerald-300 bg-emerald-50/50 ring-1 ring-emerald-200'
+          : 'border-stone-200 bg-stone-50/60'
+      }`}
+    >
       <div className="mb-2.5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-stone-800">{title}</p>
+          <p className="flex items-center gap-1.5 text-sm font-medium text-stone-800">
+            {highlighted && (
+              <FileUp size={14} className="shrink-0 text-emerald-600" aria-hidden="true" />
+            )}
+            <span className="truncate">{title}</span>
+          </p>
           <p className="mt-0.5 text-xs leading-snug text-stone-500">{summary}</p>
           <p className="mt-1 text-[11px] text-stone-400">{t.rowsLabel(rowCount)}</p>
         </div>

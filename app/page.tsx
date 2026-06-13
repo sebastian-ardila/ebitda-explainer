@@ -304,6 +304,7 @@ export default function Home() {
                   values={userDataset.rows.map((r) => Number(r[userDataset.metric]) || 0)}
                   onView={() => verDataset(userDataset)}
                   onAnalyze={() => analizarDataset(userDataset)}
+                  highlighted
                 />
               </div>
             )}

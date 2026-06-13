@@ -228,7 +228,8 @@ export function ChatPanel({
             onFocus={onExpand}
             disabled={analyzing}
             placeholder={analyzing ? t.analyzing : t.chat.placeholder}
-            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-stone-800 placeholder:text-stone-400 outline-none focus:outline-none focus-visible:outline-none disabled:text-stone-400"
+            style={{ outline: 'none', boxShadow: 'none' }}
+            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-stone-800 placeholder:text-stone-400 disabled:text-stone-400"
           />
           <button
             type="button"
