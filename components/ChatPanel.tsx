@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { ArrowUp, Square } from 'lucide-react';
+import { ArrowUp, MessageCircleQuestion, Square } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Locale, Messages } from '@/lib/i18n';
@@ -193,20 +193,23 @@ export function ChatPanel({
 
       {/* Preguntas sugeridas */}
       {showSuggestions && (
-        <div className="space-y-2 px-4 pb-2">
+        <div className="space-y-1.5 px-4 pb-2">
           <p className="text-xs font-medium text-stone-500">{t.chat.suggested}</p>
-          <div className="flex flex-wrap gap-2">
-            {suggestions.map((q, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => send(q)}
-                className="rounded-full border border-stone-300 px-3 py-1.5 text-left text-xs text-stone-700 hover:bg-stone-50"
-              >
-                {q}
-              </button>
-            ))}
-          </div>
+          {suggestions.map((q, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => send(q)}
+              className="group flex w-full items-start gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-xs leading-snug text-stone-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-stone-800"
+            >
+              <MessageCircleQuestion
+                size={14}
+                className="mt-0.5 shrink-0 text-stone-400 transition-colors group-hover:text-emerald-500"
+                aria-hidden="true"
+              />
+              <span>{q}</span>
+            </button>
+          ))}
         </div>
       )}
 

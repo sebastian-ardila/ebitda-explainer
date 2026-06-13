@@ -23,8 +23,11 @@ body {
   color: #064e3b;
 }
 
-/* Anillo de foco visible y consistente (accesibilidad AA) */
-:focus-visible {
+/* Anillo de foco visible y consistente (accesibilidad AA).
+   Se excluyen los campos de formulario: ellos muestran su propio indicador de
+   foco (borde/anillo del contenedor), y el outline global creaba un doble borde
+   dentro de componentes como el composer del chat. */
+:focus-visible:not(input):not(textarea):not(select) {
   outline: 2px solid #10b981;
   outline-offset: 2px;
   border-radius: 6px;
