@@ -5,17 +5,34 @@
   --foreground: #1c1917;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-sans, ui-sans-serif), system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #a7f3d0;
+  color: #064e3b;
+}
+
+/* Anillo de foco visible y consistente (accesibilidad AA) */
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Cursor pointer global para todos los elementos clicables */
 button:not(:disabled),
-[role="button"],
+[role='button'],
 a[href],
 label,
 select,
@@ -24,8 +41,16 @@ summary {
 }
 
 button:disabled,
-[aria-disabled="true"] {
+[aria-disabled='true'] {
   cursor: not-allowed;
+}
+
+/* Efecto de presión en botones */
+.btn-press {
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Animación shimmer para skeletons de carga */
@@ -49,4 +74,69 @@ button:disabled,
   );
   background-size: 800px 100%;
   animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Entrada suave de secciones y tarjetas (streaming progresivo) */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-rise {
+  animation: fade-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pulso sutil para el paso activo del progreso */
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.soft-pulse {
+  animation: soft-pulse 1.6s ease-in-out infinite;
+}
+
+/* Scrollbar fina y siempre visible para contenedores con scroll horizontal */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d6d3d1 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 4px;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fade-rise,
+  .skeleton-shimmer,
+  .soft-pulse {
+    animation: none;
+  }
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
 }

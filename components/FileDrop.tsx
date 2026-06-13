@@ -7,10 +7,13 @@ export function FileDrop({
   t,
   onFile,
   onError,
+  compact = false,
 }: {
   t: Messages;
   onFile: (file: File) => void;
   onError: (message: string) => void;
+  /** Variante compacta para usar dentro de un panel lateral. */
+  compact?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -43,28 +46,46 @@ export function FileDrop({
         setDragging(false);
         handleFile(e.dataTransfer.files?.[0]);
       }}
-      className={`flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-16 text-center transition-colors ${
+      className={`flex w-full flex-col items-center justify-center gap-2 border-2 border-dashed text-center transition-all duration-200 ${
+        compact ? 'rounded-2xl px-4 py-7' : 'rounded-3xl px-6 py-14'
+      } ${
         dragging
-          ? 'border-emerald-500 bg-emerald-50'
-          : 'border-stone-300 bg-white hover:border-stone-400'
+          ? 'scale-[1.01] border-emerald-500 bg-emerald-50 ring-4 ring-emerald-100'
+          : 'border-stone-300 bg-white shadow-sm hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md'
       }`}
     >
-      <svg
+      <span
         aria-hidden="true"
-        className="h-10 w-10 text-stone-400"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth={1.5}
+        className={`mb-1 flex items-center justify-center rounded-2xl transition-colors ${
+          compact ? 'h-10 w-10' : 'h-14 w-14'
+        } ${dragging ? 'bg-emerald-100 text-emerald-600' : 'bg-stone-100 text-stone-400'}`}
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-        />
-      </svg>
-      <span className="text-lg font-semibold text-stone-800">{t.dropTitle}</span>
-      <span className="text-sm text-stone-500">{t.dropHint}</span>
+        <svg
+          className={compact ? 'h-5 w-5' : 'h-7 w-7'}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+          />
+        </svg>
+      </span>
+      <span className={`font-semibold text-stone-800 ${compact ? 'text-sm' : 'text-lg'}`}>
+        {t.dropTitle}
+      </span>
+      <span className={`text-stone-500 ${compact ? 'text-xs' : 'text-sm'}`}>{t.dropHint}</span>
+      <span className="mt-2 flex items-center gap-1.5" aria-hidden="true">
+        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+          .xlsx
+        </span>
+        <span className="rounded-md bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-200">
+          .csv
+        </span>
+      </span>
       <input
         ref={inputRef}
         type="file"

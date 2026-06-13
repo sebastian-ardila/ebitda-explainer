@@ -70,6 +70,26 @@ const es = {
     heroSubtitle: 'Sube tu Excel y entiende por qué se movió tu métrica — y qué hacer ahora.',
     examplesTitle: 'Explora ejemplos',
     examplesSubtitle: 'Resultados de muestra para que veas cómo funciona. Descarga la plantilla y prueba con tus datos.',
+    steps: {
+      aria: 'Progreso',
+      upload: 'Subir datos',
+      confirm: 'Confirmar columnas',
+      result: 'Resultado',
+    },
+    progress: {
+      reading: 'Leyendo tu tabla',
+      chart: 'Generando la gráfica',
+      drivers: 'Identificando causas',
+      suggestions: 'Preparando recomendaciones',
+    },
+    adjustColumns: 'Ajustar columnas',
+    metricTag: 'Métrica',
+    periodTag: 'Periodo',
+    analyzeSummary: (metric: string, n: number) =>
+      `Analizaremos ${metric} a lo largo de ${n} periodos.`,
+    emptyTitle: 'Tu análisis aparecerá aquí',
+    emptySubtitle:
+      'Sube un archivo o prueba con los datos de ejemplo para ver la gráfica, las causas y las recomendaciones.',
 };
 
 export type Messages = typeof es;
@@ -136,6 +156,26 @@ const en: Messages = {
     heroSubtitle: 'Upload your Excel and understand why your metric moved — and what to do next.',
     examplesTitle: 'Explore examples',
     examplesSubtitle: 'Sample results so you can see how it works. Download the template and try it with your data.',
+    steps: {
+      aria: 'Progress',
+      upload: 'Upload data',
+      confirm: 'Confirm columns',
+      result: 'Result',
+    },
+    progress: {
+      reading: 'Reading your table',
+      chart: 'Building the chart',
+      drivers: 'Identifying causes',
+      suggestions: 'Preparing recommendations',
+    },
+    adjustColumns: 'Adjust columns',
+    metricTag: 'Metric',
+    periodTag: 'Period',
+    analyzeSummary: (metric: string, n: number) =>
+      `We'll analyze ${metric} across ${n} periods.`,
+    emptyTitle: 'Your analysis will appear here',
+    emptySubtitle:
+      'Upload a file or try the sample data to see the chart, causes, and recommendations.',
 };
 
 export const messages: Record<Locale, Messages> = { es, en };

@@ -12,7 +12,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        {/* Resplandor decorativo superior */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-emerald-100/60 via-emerald-50/30 to-transparent"
+        />
+        {children}
+      </body>
     </html>
   );
 }

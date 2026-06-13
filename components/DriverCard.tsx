@@ -4,10 +4,13 @@ import { TrendingUp, TrendingDown, Minus, type LucideIcon } from 'lucide-react';
 
 import type { Messages } from '@/lib/i18n';
 
-const DIRECTION_STYLES: Record<string, { Icon: LucideIcon; classes: string }> = {
-  up: { Icon: TrendingUp, classes: 'bg-emerald-100 text-emerald-700' },
-  down: { Icon: TrendingDown, classes: 'bg-red-100 text-red-700' },
-  flat: { Icon: Minus, classes: 'bg-stone-200 text-stone-600' },
+const DIRECTION_STYLES: Record<
+  string,
+  { Icon: LucideIcon; classes: string; accent: string }
+> = {
+  up: { Icon: TrendingUp, classes: 'bg-emerald-100 text-emerald-700', accent: 'bg-emerald-400' },
+  down: { Icon: TrendingDown, classes: 'bg-red-100 text-red-700', accent: 'bg-red-400' },
+  flat: { Icon: Minus, classes: 'bg-stone-200 text-stone-600', accent: 'bg-stone-300' },
 };
 
 export function DriverCard({
@@ -29,7 +32,8 @@ export function DriverCard({
   const chips = (evidence ?? []).filter((e): e is string => Boolean(e));
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4">
+    <div className="fade-rise relative overflow-hidden rounded-xl border border-stone-200 bg-white p-4 pl-5 shadow-sm transition-shadow hover:shadow-md">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${dir.accent}`} />
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span
           aria-hidden="true"
@@ -50,7 +54,7 @@ export function DriverCard({
             {chips.map((e, i) => (
               <span
                 key={i}
-                className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600"
+                className="max-w-full break-words rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600"
               >
                 {e}
               </span>

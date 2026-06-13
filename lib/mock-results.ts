@@ -1,15 +1,16 @@
 import * as XLSX from 'xlsx';
 import type { Row } from './parse';
+import { sampleRows, SAMPLE_METRIC, SAMPLE_PERIOD_COL } from './sample-data';
 
-export type MockScenario = {
+/** Un dataset de ejemplo ejecutable: se carga y se analiza como un archivo real. */
+export type SampleDataset = {
   id: string;
   name: { es: string; en: string };
-  description: { es: string; en: string };
+  /** Resumen muy breve de cómo se verá la gráfica. */
+  summary: { es: string; en: string };
   rows: Row[];
   metric: string;
   periodCol: string;
-  headline: { es: string; en: string };
-  bullets: { es: string[]; en: string[] };
 };
 
 // ─── Escenario 1: PYME en crecimiento ────────────────────────────────────────
@@ -101,94 +102,62 @@ const seasonalRows: Row[] = [
   // 240-90-20-35-11 = 84 ✓
 ];
 
-export const MOCK_SCENARIOS: MockScenario[] = [
+/**
+ * Datasets de ejemplo ejecutables. El primero es el dataset de muestra base;
+ * los demás son escenarios financieros típicos. Todos se cargan y analizan con
+ * el mismo flujo que un archivo subido por el usuario.
+ */
+export const SAMPLE_DATASETS: SampleDataset[] = [
+  {
+    id: 'ebitda',
+    name: { es: 'EBITDA mensual 2025', en: 'Monthly EBITDA 2025' },
+    summary: {
+      es: 'Tendencia al alza con una caída puntual en marzo.',
+      en: 'Upward trend with a one-off dip in March.',
+    },
+    rows: sampleRows,
+    metric: SAMPLE_METRIC,
+    periodCol: SAMPLE_PERIOD_COL,
+  },
   {
     id: 'growth',
     name: { es: 'PYME en crecimiento', en: 'Growing SMB' },
-    description: {
-      es: 'Ventas suben de 100 a 175 COP mm con márgenes estables — EBITDA crece mes a mes.',
-      en: 'Revenue climbs from 100 to 175 COP mm with stable margins — EBITDA grows every month.',
+    summary: {
+      es: 'Línea ascendente constante todo el año.',
+      en: 'Steadily rising line all year.',
     },
     rows: growthRows,
     metric: 'EBITDA',
     periodCol: 'Periodo',
-    headline: {
-      es: 'EBITDA creció 170% en el año, de 20 a 54 COP mm, con márgenes estables.',
-      en: 'EBITDA grew 170% for the year, from 20 to 54 COP mm, with stable margins.',
-    },
-    bullets: {
-      es: [
-        'Las ventas aumentaron 75% (de 100 a 175 COP mm) impulsadas por el ajuste de precios en julio.',
-        'El margen EBITDA se mantuvo entre 20% y 31%, evidenciando disciplina operativa.',
-        'El cierre de diciembre registró el mayor EBITDA mensual del año: 54 COP mm.',
-      ],
-      en: [
-        'Revenue increased 75% (from 100 to 175 COP mm), boosted by the July price adjustment.',
-        'EBITDA margin held between 20% and 31%, reflecting strong operational discipline.',
-        'December closed with the highest monthly EBITDA of the year: 54 COP mm.',
-      ],
-    },
   },
   {
     id: 'margin',
     name: { es: 'Caída de margen', en: 'Margin squeeze' },
-    description: {
-      es: 'Ventas suben +40% pero COGS y costos crecen más rápido — EBITDA cae de 38 a 20 COP mm.',
-      en: 'Revenue up +40% but COGS and costs grow faster — EBITDA drops from 38 to 20 COP mm.',
+    summary: {
+      es: 'Descendente: las ventas suben pero el EBITDA cae.',
+      en: 'Downward: sales rise but EBITDA falls.',
     },
     rows: marginRows,
     metric: 'EBITDA',
     periodCol: 'Periodo',
-    headline: {
-      es: 'Las ventas crecieron 40% pero el EBITDA cayó 47% por el alza descontrolada de COGS.',
-      en: 'Revenue grew 40% but EBITDA fell 47% due to uncontrolled COGS inflation.',
-    },
-    bullets: {
-      es: [
-        'Las ventas pasaron de 150 a 210 COP mm (+40%), mientras el COGS saltó de 68 a 126 COP mm (+85%).',
-        'El margen bruto se comprimió del 55% al 40%, absorbiendo toda la ganancia de escala.',
-        'El EBITDA bajó de 38 COP mm en enero a 20 COP mm en diciembre a pesar de mayores ingresos.',
-      ],
-      en: [
-        'Revenue rose from 150 to 210 COP mm (+40%), while COGS surged from 68 to 126 COP mm (+85%).',
-        'Gross margin compressed from 55% to 40%, erasing all scale benefits.',
-        'EBITDA fell from 38 COP mm in January to 20 COP mm in December despite higher revenues.',
-      ],
-    },
   },
   {
     id: 'seasonal',
     name: { es: 'Negocio estacional', en: 'Seasonal business' },
-    description: {
-      es: 'Valle profundo en feb-mar (0 COP mm) y pico navideño en nov-dic (84 COP mm).',
-      en: 'Deep trough in Feb-Mar (0 COP mm) and holiday peak in Nov-Dec (84 COP mm).',
+    summary: {
+      es: 'Valle en feb-mar y pico navideño en nov-dic.',
+      en: 'Trough in Feb-Mar and holiday peak in Nov-Dec.',
     },
     rows: seasonalRows,
     metric: 'EBITDA',
     periodCol: 'Periodo',
-    headline: {
-      es: 'EBITDA oscila entre 0 COP mm (feb-mar) y 84 COP mm (dic) — estacionalidad pronunciada.',
-      en: 'EBITDA swings from 0 COP mm (Feb-Mar) to 84 COP mm (Dec) — pronounced seasonality.',
-    },
-    bullets: {
-      es: [
-        'Los meses de feb y mar registraron EBITDA cero: la estructura de costos fija (nómina 32 COP mm) consumió todo el margen.',
-        'La temporada alta de nov-dic aportó 153 COP mm de EBITDA, el 43% del total anual.',
-        'La planificación de caja es crítica: la empresa necesita reservas de al menos 8–10 meses de nómina antes del valle.',
-      ],
-      en: [
-        'Feb and Mar posted zero EBITDA: the fixed cost base (payroll 32 COP mm) consumed the entire margin.',
-        'The Nov-Dec peak season contributed 153 COP mm of EBITDA, 43% of the full-year total.',
-        'Cash planning is critical: the business needs reserves covering at least 8–10 months of payroll before the trough.',
-      ],
-    },
   },
 ];
 
-/** Descarga las filas del escenario como plantilla .xlsx. */
-export function downloadScenarioXlsx(scenario: MockScenario): void {
-  const ws = XLSX.utils.json_to_sheet(scenario.rows);
+/** Descarga las filas del dataset como plantilla .xlsx. */
+export function downloadDatasetXlsx(dataset: SampleDataset): void {
+  const ws = XLSX.utils.json_to_sheet(dataset.rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Finanzas');
-  XLSX.writeFile(wb, `plantilla-${scenario.id}.xlsx`);
+  XLSX.writeFile(wb, `plantilla-${dataset.id}.xlsx`);
 }

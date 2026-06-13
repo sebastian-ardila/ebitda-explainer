@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, TrendingUp, X } from 'lucide-react';
 import type { Locale, Messages } from '@/lib/i18n';
 import { LanguageToggle } from './LanguageToggle';
 
@@ -47,13 +47,19 @@ export function AppHeader({
   );
 
   return (
-    <header className="mb-4">
+    <header className="sticky top-0 z-30 -mx-4 mb-6 border-b border-stone-200/70 bg-[#fafaf9]/85 px-4 py-3 backdrop-blur-sm sm:-mx-6 sm:px-6">
       <div className="flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={onHome}
-          className="text-left text-xl font-bold tracking-tight text-stone-900"
+          className="inline-flex items-center gap-2 text-left text-xl font-bold tracking-tight text-stone-900"
         >
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm"
+          >
+            <TrendingUp size={15} strokeWidth={2.5} />
+          </span>
           {t.appName}
         </button>
 
